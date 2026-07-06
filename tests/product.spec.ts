@@ -1,45 +1,44 @@
-import { test, expect } from "@playwright/test";
-import { SearchResultsPage } from "./pages/SearchResultsPage";
-import { ProductPage } from "./pages/ProductPage";
+import { test, expect, Page } from '@playwright/test';
+import { ProductsPage } from './pages/products-page';
+import { ProductDetailsPage } from './pages/product-details-page';
 
-test.describe("Automation Exercise Product Page", () => {
-  let productPage: ProductPage;
+test.describe('Automation Exercise Product Details Page', () => {
+    let page: Page;
+    let productDetailsPage: ProductDetailsPage;
 
-  test.beforeEach(async ({ page }) => {
-    const searchResultsPage = new SearchResultsPage(page);
-    productPage = new ProductPage(page);
+    test.beforeAll(async ({ browser }) => {
+        page = await browser.newPage();
+        const productsPage = new ProductsPage(page);
+        productDetailsPage = new ProductDetailsPage(page);
 
-    await searchResultsPage.openProductsPage();
-    await searchResultsPage.openFirstProduct();
-  });
+        await productsPage.open();
+        await productsPage.openFirstProduct();
+    });
 
-  test("should display product title", async () => {
-    const title = await productPage.getProductTitle();
-    expect(title.length).toBeGreaterThan(0);
-  });
+    test.afterAll(async () => {
+        await page.close();
+    });
 
-  test("should display product price", async () => {
-    const price = await productPage.getProductPrice();
-    expect(price).toContain("Rs.");
-  });
+    test('should display product title', async () => {
+        const title = await productDetailsPage.getProductTitle();
+        expect(title.length).toBeGreaterThan(0);
+    });
 
-  test("should show Add to Cart button", async () => {
-    const isVisible = await productPage.isAddToCartButtonVisible();
-    expect(isVisible).toBe(true);
-  });
+    test('should display product price', async () => {
+        const price = await productDetailsPage.getProductPrice();
+        expect(price).toContain('Rs.');
+    });
 
-  test("should display product image", async () => {
-    const isVisible = await productPage.isProductImageVisible();
-    expect(isVisible).toBe(true);
-  });
+    test('should show add to cart button', async () => {
+        await expect(productDetailsPage.addToCartButton).toBeVisible();
+    });
 
-  test("should display product category", async () => {
-    const isVisible = await productPage.isCategoryVisible();
-    expect(isVisible).toBe(true);
-  });
+    test('should display product image', async () => {
+        await expect(productDetailsPage.productImage).toBeVisible();
+    });
 
-  test("should display product availability", async () => {
-    const isVisible = await productPage.isAvailabilityVisible();
-    expect(isVisible).toBe(true);
-  });
+    test('should display product category and availability', async () => {
+        await expect(productDetailsPage.productCategory).toBeVisible();
+        await expect(productDetailsPage.productAvailability).toBeVisible();
+    });
 });

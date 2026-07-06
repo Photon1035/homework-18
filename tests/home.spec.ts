@@ -1,36 +1,27 @@
-import { test, expect } from "@playwright/test";
-import { HomePage } from "./pages/HomePage";
+import { test, expect, Page } from '@playwright/test';
+import { HomePage } from './pages/home-page';
 
-test.describe("Automation Exercise Home Page", () => {
-  let homePage: HomePage;
+test.describe('Automation Exercise Home Page', () => {
+    let page: Page;
+    let homePage: HomePage;
 
-  test.beforeEach(async ({ page }) => {
-    homePage = new HomePage(page);
-    await homePage.open();
-  });
+    test.beforeAll(async ({ browser }) => {
+        page = await browser.newPage();
+        homePage = new HomePage(page);
+        await homePage.open();
+    });
 
-  test("should display the logo", async () => {
-    const isVisible = await homePage.isLogoVisible();
-    expect(isVisible).toBe(true);
-  });
+    test.afterAll(async () => {
+        await page.close();
+    });
 
-  test("should display the navigation menu", async () => {
-    const isVisible = await homePage.isNavigationMenuVisible();
-    expect(isVisible).toBe(true);
-  });
+    test('should display all main home page elements and correct title', async () => {
+        await expect(homePage.logo).toBeVisible();
+        await expect(homePage.navigationMenu).toBeVisible();
+        await expect(homePage.productsLink).toBeVisible();
+        await expect(homePage.cartLink).toBeVisible();
 
-  test("should display the products link", async () => {
-    const isVisible = await homePage.isProductsLinkVisible();
-    expect(isVisible).toBe(true);
-  });
-
-  test("should display the cart link", async () => {
-    const isVisible = await homePage.isCartLinkVisible();
-    expect(isVisible).toBe(true);
-  });
-
-  test("should have correct page title", async () => {
-    const title = await homePage.getTitle();
-    expect(title).toContain("Automation Exercise");
-  });
+        const title = await homePage.getTitle();
+        expect(title).toContain('Automation Exercise');
+    });
 });

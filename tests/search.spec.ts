@@ -1,55 +1,49 @@
-import { test, expect } from "@playwright/test";
-import { SearchResultsPage } from "./pages/SearchResultsPage";
+import { test, expect, Page } from '@playwright/test';
+import { ProductsPage } from './pages/products-page';
 
-test.describe("Automation Exercise Product Search", () => {
-  let searchResultsPage: SearchResultsPage;
+test.describe('Automation Exercise Product Search', () => {
+    let page: Page;
+    let productsPage: ProductsPage;
 
-  test.beforeEach(async ({ page }) => {
-    searchResultsPage = new SearchResultsPage(page);
-    await searchResultsPage.openProductsPage();
-  });
+    test.beforeAll(async ({ browser }) => {
+        page = await browser.newPage();
+        productsPage = new ProductsPage(page);
+        await productsPage.open();
+    });
 
-  test("should display search input on products page", async () => {
-    const isVisible = await searchResultsPage.isSearchInputVisible();
-    expect(isVisible).toBe(true);
-  });
+    test.afterAll(async () => {
+        await page.close();
+    });
 
-  test("should show all products heading by default", async () => {
-    const heading = await searchResultsPage.getHeadingText();
-    expect(heading.toLowerCase()).toContain("all products");
-  });
+    test('should display search input and all products heading by default', async () => {
+        await expect(productsPage.searchInput).toBeVisible();
 
-  test("should show results for valid query", async () => {
-    await searchResultsPage.search("dress");
+        const heading = await productsPage.getHeadingText();
+        expect(heading.toLowerCase()).toContain('all products');
+    });
 
-    const hasResults = await searchResultsPage.hasResults();
-    expect(hasResults).toBe(true);
-  });
+    test('should show results and searched products heading for valid query', async () => {
+        await productsPage.search('dress');
 
-  test("should show searched products heading after search", async () => {
-    await searchResultsPage.search("tshirt");
+        const heading = await productsPage.getHeadingText();
+        expect(heading.toLowerCase()).toContain('searched products');
 
-    const heading = await searchResultsPage.getHeadingText();
-    expect(heading.toLowerCase()).toContain("searched products");
-  });
+        const count = await productsPage.getProductCount();
+        expect(count).toBeGreaterThan(0);
+        expect(page.url()).toContain('/products?search=');
+    });
 
-  test("should display more than one product card for broad query", async () => {
-    await searchResultsPage.search("top");
+    test('should display more than one product card for broad query', async () => {
+        await productsPage.search('top');
 
-    const count = await searchResultsPage.getProductCount();
-    expect(count).toBeGreaterThan(1);
-  });
+        const count = await productsPage.getProductCount();
+        expect(count).toBeGreaterThan(1);
+    });
 
-  test("should display first product name as non-empty string", async () => {
-    await searchResultsPage.search("jeans");
+    test('should display first product name as non-empty string', async () => {
+        await productsPage.search('jeans');
 
-    const name = await searchResultsPage.getFirstProductName();
-    expect(name.length).toBeGreaterThan(0);
-  });
-
-  test("should navigate to search results url", async ({ page }) => {
-    await searchResultsPage.search("saree");
-
-    expect(page.url()).toContain("/products?search=");
-  });
+        const name = await productsPage.getFirstProductName();
+        expect(name.length).toBeGreaterThan(0);
+    });
 });
